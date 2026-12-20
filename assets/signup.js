@@ -35,7 +35,6 @@
         ga("signup_submit", { project: "life-story-companion", utm_source: a.utm_source || "story-chuckstable" });
         // Optional intent question appears only AFTER the email is saved.
         if (res.j && res.j.token) { intent.hidden = false; wireIntent(res.j.token); }
-        thanks.setAttribute("tabindex", "-1"); try { thanks.focus({ preventScroll: true }); } catch (x) {}
       })
       .catch(function () { btn.disabled = false; say("Sorry, that didn't go through. Please try again in a moment.", true); });
   });
