@@ -23,7 +23,7 @@
       website: form.elements.website ? form.elements.website.value : "",
       utm_source: a.utm_source || "", utm_medium: a.utm_medium || "", utm_campaign: a.utm_campaign || "",
       utm_content: a.utm_content || "", utm_term: a.utm_term || "",
-      referrer: document.referrer || "", page_url: location.href
+      referrer: (function () { try { return document.referrer ? new URL(document.referrer).origin : ""; } catch (e) { return ""; } })(), page_url: location.origin + location.pathname
     };
     btn.disabled = true; say("Sending...", false);
     fetch(ENDPOINT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) })
@@ -44,11 +44,21 @@
     buttons.forEach(function (b) {
       b.addEventListener("click", function () {
         buttons.forEach(function (x) { x.disabled = true; });
-        b.classList.add("picked");
-        intentThanks.hidden = false;
         var choice = b.getAttribute("data-intent");
-        ga("signup_intent", { intent_choice: choice });
-        fetch(CONTEXT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: token, intent_choice: choice }), keepalive: true }).catch(function () {});
+        intentThanks.hidden = false;
+        intentThanks.textContent = "Saving your answer...";
+        fetch(CONTEXT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: token, intent_choice: choice }) })
+          .then(function (r) { if (!r.ok) throw new Error("Save failed"); return r.json(); })
+          .then(function (j) {
+            if (!j || !j.ok) throw new Error("Save not confirmed");
+            b.classList.add("picked");
+            intentThanks.textContent = "Thanks, that helps!";
+            ga("signup_intent", { intent_choice: choice });
+          })
+          .catch(function () {
+            buttons.forEach(function (x) { x.disabled = false; });
+            intentThanks.textContent = "Your answer wasn't saved. Please try again.";
+          });
       });
     });
   }
