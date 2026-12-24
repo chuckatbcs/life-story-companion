@@ -10,9 +10,10 @@
   var q = new URLSearchParams(location.search), incoming = {}, has = false;
   KEYS.forEach(function (k) { var v = clean(q.get(k)); if (v) { incoming[k] = v; if (k !== "utm_content" && k !== "utm_term") has = true; } });
   var attrib = null;
-  if (has) { attrib = incoming; save(attrib); }
+  // First-touch attribution is retained for this tab session.
+  attrib = load();
+  if (!attrib && has) { attrib = incoming; save(attrib); }
   else {
-    attrib = load();
     if (!attrib) {
       attrib = {};
       try {
